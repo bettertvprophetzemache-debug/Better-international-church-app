@@ -156,10 +156,27 @@ jobs:
           }
           EOF
 
-          if [ -f "logo.png" ]; then
+          # በ repository ውስጥ ያለውን ማንኛውንም የ logo ወይም ምስል ፋይል በራስ-ሰር ይፈልጋል
+          LOGO_FILE=""
+          for candidate in logo.png logo.jpg logo.jpeg Logo.png Logo.jpg; do
+            if [ -f "$candidate" ]; then
+              LOGO_FILE="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$LOGO_FILE" ]; then
+            LOGO_FILE=$(find . -maxdepth 2 -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) ! -path "./app/*" ! -path "./.github/*" | head -n 1)
+          fi
+
+          if [ -n "$LOGO_FILE" ]; then
+            echo "Using icon file: $LOGO_FILE"
             for dir in app/src/main/res/mipmap-*; do
-              cp logo.png "$dir/ic_launcher.png"
+              cp "$LOGO_FILE" "$dir/ic_launcher.png"
             done
+          else
+            echo "ERROR: No logo image found in repository root!"
+            exit 1
           fi
 
           gradle assembleDebug --no-daemon
