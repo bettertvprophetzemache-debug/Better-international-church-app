@@ -1,764 +1,93 @@
-<!DOCTYPE html>
-<html lang="am">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>የተሻለ ኪዳን የሰንበት ት/ቤት ማኅበር</title>
-  <style>
-    :root {
-      --purple: #2b0b4a;
-      --purple-dark: #17042b;
-      --crimson: #8b0000;
-      --gold: #d4af37;
-      --gold-light: #f3dca8;
-      --bg: #f4f5f9;
-      --card: #ffffff;
-      --text: #18181b;
-      --muted: #52525b;
-      --border: #e4e4e7;
-      --green: #15803d;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, "Noto Sans Ethiopic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 76px;
-    }
+name: Build APK
 
-    /* Header */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: linear-gradient(135deg, var(--purple-dark), var(--purple));
-      color: #fff;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 2px solid var(--gold);
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-badge {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: var(--crimson); border: 1.5px solid var(--gold);
-      display: grid; place-items: center; font-weight: 800; color: var(--gold-light);
-    }
-    .brand-title { font-size: 13px; font-weight: 700; }
-    .brand-sub { font-size: 10px; color: var(--gold-light); opacity: 0.9; }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-    .btn {
-      border: none; border-radius: 8px; padding: 7px 12px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .btn-gold { background: var(--gold); color: #1a1000; }
-    .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
-    .btn-crimson { background: var(--crimson); color: #fff; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-light { background: #f4f4f5; color: #18181b; border: 1px solid #d4d4d8; }
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
 
-    /* Feed Tabs */
-    .feed-tabs {
-      display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px;
-      background: #fff; border-bottom: 1px solid var(--border);
-      position: sticky; top: 58px; z-index: 30;
-    }
-    .tab-pill {
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      border: 1px solid var(--border); background: #f4f4f5; color: #27272a;
-      white-space: nowrap; cursor: pointer;
-    }
-    .tab-pill.active { background: var(--purple); color: var(--gold-light); border-color: var(--gold); }
-
-    /* Discreet Giving Bar */
-    .giving-strip {
-      margin: 12px; padding: 10px 14px; border-radius: 12px;
-      background: #fff; border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; font-size: 12px;
-    }
-
-    /* Member & Admin Containers */
-    .container { max-width: 720px; margin: 12px auto; padding: 0 12px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-    }
-    .card-title { font-size: 15px; font-weight: 800; margin-bottom: 8px; color: var(--purple); }
-    .id-card {
-      background: linear-gradient(135deg, #162447, #1f4068);
-      color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px;
-      border: 1px solid rgba(212,175,55,0.45);
-    }
-    .id-badge {
-      display: inline-block; background: rgba(21,128,61,0.25); color: #86efac;
-      border: 1px solid rgba(134,239,172,0.4); padding: 2px 8px; border-radius: 999px;
-      font-size: 11px; font-weight: 700;
-    }
-    .row-kv {
-      display: flex; justify-content: space-between; gap: 10px;
-      padding: 7px 0; border-bottom: 1px dashed #e4e4e7; font-size: 13px;
-    }
-    .row-kv:last-child { border-bottom: none; }
-    .kv-label { color: var(--muted); }
-    .kv-val { font-weight: 700; text-align: right; }
-
-    .hymn-item {
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px;
-      margin-bottom: 8px; background: #fafafa;
-    }
-    .hymn-type {
-      display: inline-block; font-size: 10px; font-weight: 700;
-      padding: 2px 7px; border-radius: 6px; background: #ede9fe; color: var(--purple);
-      margin-bottom: 4px;
-    }
-    .prog-item { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #f4f4f5; }
-    .prog-day {
-      min-width: 56px; text-align: center; background: #fef3c7; color: #78350f;
-      border-radius: 8px; padding: 6px 4px; font-size: 11px; font-weight: 800;
-    }
-
-    /* Bottom Nav for Member */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-      background: #fff; border-top: 1px solid var(--border);
-      display: none; grid-template-columns: repeat(5, 1fr); padding: 6px 4px;
-    }
-    .bottom-nav.show { display: grid; }
-    .nav-btn {
-      background: none; border: none; font-size: 11px; font-weight: 700;
-      color: var(--muted); padding: 4px 2px; cursor: pointer;
-    }
-    .nav-btn.active { color: var(--purple); }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
-      display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      width: 100%; max-width: 420px; background: #fff; border-radius: 16px;
-      padding: 18px; border-top: 4px solid var(--gold);
-    }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%; padding: 9px 10px; border-radius: 8px;
-      border: 1px solid #cbd5e1; font-size: 13px; font-family: inherit;
-    }
-    .err-msg { color: #b91c1c; font-size: 12px; font-weight: 700; margin-top: 6px; min-height: 18px; }
-    .hidden { display: none !important; }
-  </style>
-</head>
-<body>
-
-  <!-- Top Bar -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">YK</div>
-      <div>
-        <div class="brand-title">የተሻለ ኪዳን የሰንበት ት/ቤት ማኅበር</div>
-        <div class="brand-sub" id="roleIndicator">የእንግዳ ገጽ</div>
-      </div>
-    </div>
-    <div class="top-actions">
-      <button class="btn btn-outline hidden" id="btnBackToFeed" onclick="switchView('feed')">ገጽ</button>
-      <button class="btn btn-gold" id="btnOpenLogin" onclick="openAuthModal()">ግባ</button>
-      <button class="btn btn-crimson hidden" id="btnLogout" onclick="logout()">ውጣ</button>
-    </div>
-  </header>
-
-  <!-- 1. PUBLIC FEED VIEW -->
-  <section id="viewFeed">
-    <div class="feed-tabs" id="feedTabs">
-      <button class="tab-pill active" data-cat="all" onclick="setFeedCategory('all', this)">ሁሉም</button>
-      <button class="tab-pill" data-cat="live" onclick="setFeedCategory('live', this)">Live</button>
-      <button class="tab-pill" data-cat="fasting" onclick="setFeedCategory('fasting', this)">ጾም</button>
-      <button class="tab-pill" data-cat="video" onclick="setFeedCategory('video', this)">ቪዲዮ</button>
-      <button class="tab-pill" data-cat="audio" onclick="setFeedCategory('audio', this)">ድምጽ</button>
-      <button class="tab-pill" data-cat="photo" onclick="setFeedCategory('photo', this)">ፎቶ</button>
-    </div>
-
-    <div class="container" id="tiktokFeed"></div>
-
-    <div class="giving-strip">
-      <div>
-        <strong>የአስራት / የልገሳ መስጫ</strong>
-        <div style="color:#52525b;">CBE: 1000XXXXXXXXX</div>
-      </div>
-      <button class="btn btn-light" onclick="copyText('1000XXXXXXXXX')">Copy</button>
-    </div>
-  </section>
-
-  <!-- 2. MEMBER PORTAL VIEW (Strict Member Data Only - No Admin / Sync Tools) -->
-  <section id="viewMember" class="container hidden">
-    <!-- Tab: Home / ID -->
-    <div id="memberTabHome">
-      <div class="id-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span style="font-size:12px; font-weight:700; color:var(--gold-light);">የአባልነት ዲጂታል መታወቂያ</span>
-          <span class="id-badge" id="mStatusBadge">ንቁ (Active)</span>
-        </div>
-        <div style="font-size:13px; color:#fde68a; font-weight:800;" id="mBicDisplay">BIC-0000</div>
-        <div style="font-size:20px; font-weight:800; margin:2px 0 8px;" id="mNameDisplay">ስም</div>
-        <div style="font-size:12px; opacity:0.9;" id="mDeptDisplay">የአገልግሎት ክፍል፡ ምዕመን</div>
-        <div style="display:flex; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.2); font-size:11px;">
-          <div>የተመዘገበበት፡ <strong id="mRegDisplay">-</strong></div>
-          <div>የሚያበቃበት፡ <strong id="mExpDisplay">-</strong></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">የሳምንቱ የአገልግሎት መርሃ ግብር</div>
-        <div class="prog-item">
-          <div class="prog-day">ረቡዕ<br>ምሽት</div>
-          <div>
-            <div style="font-weight:700; font-size:13px;">የጸሎትና የኪዳን ጊዜ</div>
-            <div style="font-size:12px; color:var(--muted);">ከምሽቱ 3:00 - 6:00 ሰዓት</div>
-          </div>
-        </div>
-        <div class="prog-item">
-          <div class="prog-day">ዓርብ<br>ጠዋት</div>
-          <div>
-            <div style="font-weight:700; font-size:13px;">የንስሐና የትምህርት ጊዜ</div>
-            <div style="font-size:12px; color:var(--muted);">ከጠዋቱ 11:00 - 1:00 ሰዓት</div>
-          </div>
-        </div>
-        <div class="prog-item">
-          <div class="prog-day">እሑድ<br>ጠዋት</div>
-          <div>
-            <div style="font-weight:700; font-size:13px;">ቅዳሴና ትምህርተ ወንጌል</div>
-            <div style="font-size:12px; color:var(--muted);">ከጠዋቱ 11:00 - 1:30 ሰዓት</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">የዕለቱ መንፈሳዊ ማሳሰቢያ</div>
-        <div style="font-size:13px; padding:6px 0; border-bottom:1px solid #f4f4f5;">
-          <strong>የዕለቱ ጥቅስ (መዝ 77፡22 - 25)፡-</strong> «አንተ የምታደንቅ አምላክ ነህ፤ ኃይልህንም በአሕዛብ ዘንድ አስታወቅህ።»
-        </div>
-        <div style="font-size:13px; padding:6px 0;">
-          <strong>የማኅበር ማሳሰቢያ፡-</strong> የአባልነት ፎቶና መረጃ ማስተካከያ በጽ/ቤት ይከናወናል።
-        </div>
-      </div>
-    </div>
-
-    <!-- Tab: Hymns -->
-    <div id="memberTabHymns" class="hidden">
-      <div class="card">
-        <div class="card-title">መዝሙርና ስብሐት</div>
-        <div class="field">
-          <input type="text" id="hymnSearch" placeholder="በርዕስ ወይም በግጥም ይፈልጉ..." oninput="renderHymns()" />
-        </div>
-        <div id="hymnList"></div>
-      </div>
-    </div>
-
-    <!-- Tab: Members / Household -->
-    <div id="memberTabFamily" class="hidden">
-      <div class="card">
-        <div class="card-title">የአባልና የቤተሰብ መረጃ</div>
-        <div class="row-kv"><span class="kv-label">ጾታ (Gender)</span><span class="kv-val" id="mGender">-</span></div>
-        <div class="row-kv"><span class="kv-label">ዕድሜ (Age)</span><span class="kv-val" id="mAge">-</span></div>
-        <div class="row-kv"><span class="kv-label">ስልክ ቁጥር (Phone)</span><span class="kv-val" id="mPhone">-</span></div>
-        <div class="row-kv"><span class="kv-label">አድራሻ (Address)</span><span class="kv-val" id="mAddress">-</span></div>
-        <div class="row-kv"><span class="kv-label">የቤተሰብ ሁኔታ</span><span class="kv-val" id="mFamily">-</span></div>
-        <div class="row-kv"><span class="kv-label">የትዳር አጋር</span><span class="kv-val" id="mSpouse">-</span></div>
-        <div class="row-kv"><span class="kv-label">ልጆች ብዛት</span><span class="kv-val" id="mChildren">-</span></div>
-      </div>
-    </div>
-
-    <!-- Tab: Prayer & Feedback -->
-    <div id="memberTabPrayer" class="hidden">
-      <div class="card">
-        <div class="card-title">መልዕክት / አስተያየት መላኪያ</div>
-        <div class="field">
-          <label>መልዕክትዎን ወይም አስተያየትዎን ያስገቡ</label>
-          <textarea id="prayerText" rows="3" placeholder="መልዕክት ወይም አስተያየት እዚህ ይጻፉ..."></textarea>
-        </div>
-        <button class="btn btn-green" onclick="submitPrayer()">መልዕክት ላክ</button>
-        <div id="prayerStatus" style="margin-top:8px; font-size:12px; font-weight:700; color:var(--green);"></div>
-      </div>
-    </div>
-
-    <!-- Tab: ID Card Detail -->
-    <div id="memberTabId" class="hidden">
-      <div class="card">
-        <div class="card-title">የመታወቂያ ዝርዝር</div>
-        <div class="row-kv"><span class="kv-label">ኮድ</span><span class="kv-val" id="mIdCode">-</span></div>
-        <div class="row-kv"><span class="kv-label">ሙሉ ስም</span><span class="kv-val" id="mIdName">-</span></div>
-        <div class="row-kv"><span class="kv-label">አገልግሎት</span><span class="kv-val" id="mIdDept">-</span></div>
-        <div class="row-kv"><span class="kv-label">የምዝገባ ቀን</span><span class="kv-val" id="mIdReg">-</span></div>
-        <div class="row-kv"><span class="kv-label">የማብቂያ ቀን</span><span class="kv-val" id="mIdExp">-</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. ADMIN PANEL VIEW (Visible ONLY When Authenticated as Admin) -->
-  <section id="viewAdmin" class="container hidden">
-    <div class="card">
-      <div class="card-title">የአስተዳዳሪ (Admin) መቆጣጠሪያ</div>
-      <div style="font-size:13px; margin-bottom:10px;">
-        የተመዘገቡ ምዕመናን ብዛት፡ <strong id="adminMemberCount">0</strong>
-      </div>
-
-      <div class="field">
-        <label>Google Apps Script Web App URL (Live Sync)</label>
-        <input type="url" id="adminScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-green" onclick="saveAndSyncAdmin()">አስቀምጥና አሁን አመሳስል (Sync Now)</button>
-        <button class="btn btn-light" onclick="openAddPostModal()">+ አዲስ ፖስት ጨምር</button>
-      </div>
-      <div id="adminSyncStatus" style="margin-top:8px; font-size:12px; font-weight:700; color:var(--purple);"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">የምዕመናን ዝርዝርና የጉባኤ ምደባ ሁኔታ</div>
-      <div id="adminMembersList" style="font-size:12px;"></div>
-    </div>
-  </section>
-
-  <!-- Bottom Navigation (Member Only) -->
-  <nav class="bottom-nav" id="memberBottomNav">
-    <button class="nav-btn active" onclick="switchMemberTab('home', this)">መታወቂያ</button>
-    <button class="nav-btn" onclick="switchMemberTab('hymns', this)">መዝሙር</button>
-    <button class="nav-btn" onclick="switchMemberTab('family', this)">ቤተሰብ</button>
-    <button class="nav-btn" onclick="switchMemberTab('prayer', this)">መልዕክት</button>
-    <button class="nav-btn" onclick="switchMemberTab('id', this)">ዝርዝር</button>
-  </nav>
-
-  <!-- Login Modal -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:16px; color:var(--purple);">ወደ ማኅበሩ ገጽ ይግቡ</h3>
-        <button class="btn btn-light" onclick="closeAuthModal()">✕</button>
-      </div>
-
-      <div class="field">
-        <label>የመግቢያ አይነት</label>
-        <select id="loginRole" onchange="toggleLoginFields()">
-          <option value="member">ምዕመን (BIC0001 - BIC0200 + ስልክ ቁጥር)</option>
-          <option value="admin">አድሚን (የአስተዳዳሪ ቁልፍ ቃል)</option>
-        </select>
-      </div>
-
-      <div id="memberLoginFields">
-        <div class="field">
-          <label>የአባልነት ኮድ (BIC0001 - BIC0200)</label>
-          <input type="text" id="loginBic" placeholder="ለምሳሌ BIC0107" />
-        </div>
-        <div class="field">
-          <label>የተመዘገበ ስልክ ቁጥር</label>
-          <input type="tel" id="loginPhone" placeholder="ለምሳሌ 0916446544" />
-        </div>
-      </div>
-
-      <div id="adminLoginFields" class="hidden">
-        <div class="field">
-          <label>የአድሚን ሚስጥር ቁልፍ ቃል</label>
-          <input type="password" id="loginAdminKey" placeholder="የአድሚን ቁልፍ ቃል ያስገቡ" />
-        </div>
-      </div>
-
-      <button class="btn btn-gold" style="width:100%; padding:10px;" onclick="performLogin()">ግባ</button>
-      <div class="err-msg" id="loginError"></div>
-    </div>
-  </div>
-
-  <!-- Add Post Modal (Admin Only) -->
-  <div class="modal-backdrop" id="postModal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:15px; color:var(--purple);">አዲስ ፖስት ጨምር</h3>
-        <button class="btn btn-light" onclick="closePostModal()">✕</button>
-      </div>
-      <div class="field">
-        <label>ምድብ</label>
-        <select id="newPostCat">
-          <option value="video">ቪዲዮ</option>
-          <option value="live">Live</option>
-          <option value="fasting">ጾም</option>
-          <option value="audio">ድምጽ</option>
-          <option value="photo">ፎቶ</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>ርዕስ</label>
-        <input type="text" id="newPostTitle" placeholder="የፖስት ርዕስ" />
-      </div>
-      <div class="field">
-        <label>መግለጫ</label>
-        <textarea id="newPostDesc" rows="2" placeholder="ዝርዝር መግለጫ"></textarea>
-      </div>
-      <button class="btn btn-green" style="width:100%;" onclick="addFeedPost()">አክል</button>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_URL_KEY = "YK_APPS_SCRIPT_URL";
-    const STORAGE_SESSION_KEY = "YK_SESSION";
-
-    let currentCategory = "all";
-    let currentSession = null;
-    let adminMembersCache = {};
-
-    let feedItems = [
-      { id: "1", cat: "live", title: "ቀጥታ የጸሎት አገልግሎት (Live)", desc: "የምሽት የጸሎትና የትምህርት መርሃ ግብር በቀጥታ ስርጭት እየተከታተሉ ይገኛሉ።", meta: "ቀጥታ ስርጭት • ዛሬ", likes: 120 },
-      { id: "2", cat: "fasting", title: "የጾም እና የጸሎት ጊዜ መርሃ ግብር", desc: "በጾም ወቅት የሚደረጉ የኪዳን፣ የጸሎትና የንስሐ አገልግሎት ዝርዝር መርሃ ግብር።", meta: "ማስታወቂያ • ጾም", likes: 94 },
-      { id: "3", cat: "video", title: "የዕለቱ ትምህርት (መዝሙር 77፡22)", desc: "መንፈሳዊ ትምህርትና ማብራሪያ ከሰንበት ት/ቤቱ አገልጋዮች።", meta: "ቪዲዮ • ትምህርት", likes: 215 },
-      { id: "4", cat: "audio", title: "የሰንበት ት/ቤት መዝሙር ስብስብ", desc: "የተመረጡ መንፈሳዊ መዝሙሮችና የስብሐት ዜማዎች።", meta: "ድምጽ • መዝሙር", likes: 162 },
-      { id: "5", cat: "photo", title: "የማኅበር የአገልግሎት ፎቶዎች", desc: "ከቅርብ ጊዜ የአገልግሎትና የጉባኤ መርሃ ግብሮች የተወሰዱ ፎቶዎች።", meta: "ፎቶ • ማኅበር", likes: 77 }
-    ];
-
-    const hymns = [
-      { title: "የምስጋና ዜማ በሰማይ", type: "ምስጋና", lyrics: "የምስጋና ዜማ በሰማይ ይሰማል..." },
-      { title: "ንስሐ ግቡ መንግሥተ ሰማያት ቀርባለች", type: "ንስሐ", lyrics: "ንስሐ ግቡ መንግሥተ ሰማያት ቀርባለች..." },
-      { title: "በስምህ ታምነን እንጓዛለን", type: "ኪዳን", lyrics: "በስምህ ታምነን እንጓዛለን..." },
-      { title: "እግዚአብሔር እረኛዬ ነው", type: "መዝሙር", lyrics: "እግዚአብሔር እረኛዬ ነው ምንም አይጎድለኝም..." },
-      { title: "የማኅበር ጸሎትና ምልጃ", type: "ምልጃ", lyrics: "የማኅበር ጸሎትና ምልጃ ይድረስ..." },
-      { title: "በምሕረት ቀረበን ጌታችን", type: "ጾም", lyrics: "በምሕረት ቀረበን ጌታችን በፍቅር..." },
-      { title: "ክብር ምስጋና ይሁን ለአብ", type: "ስብሐት", lyrics: "ክብር ምስጋና ይሁን ለአብ ለወልድ ለመንፈስ ቅዱስ..." },
-      { title: "እንኳን ለበዓሉ አደረሳችሁ", type: "ምስጋና", lyrics: "እንኳን ለበዓሉ አደረሳችሁ በሰላም..." }
-    ];
-
-    function getScriptUrl() {
-      const saved = localStorage.getItem(STORAGE_URL_KEY);
-      if (saved && saved.trim()) return saved.trim();
-      if (window.location.href.includes("script.google.com")) {
-        return window.location.href.split("?")[0];
-      }
-      return "https://script.google.com/macros/s/AKfycbyplqjpnxrSac2ywv9o4Q3D-QDVhcoVHamy9ucugvxnBSZ-FvtuOoR96JqpAK9ZBh7l/exec";
-    }
-
-    function setFeedCategory(cat, el) {
-      currentCategory = cat;
-      document.querySelectorAll(".tab-pill").forEach(b => b.classList.remove("active"));
-      if (el) el.classList.add("active");
-      renderFeed();
-    }
-
-    function renderFeed() {
-      const box = document.getElementById("tiktokFeed");
-      if (!box) return;
-      const list = currentCategory === "all"
-        ? feedItems
-        : feedItems.filter(x => x.cat === currentCategory);
-
-      if (!list.length) {
-        box.innerHTML = `<div class="card"><div class="card-title">ምንም ፖስት አልተገኘም</div><div style="font-size:13px;color:var(--muted);">በዚህ ምድብ አዲስ መረጃ ሲገባ እዚህ ይታያል።</div></div>`;
-        return;
-      }
-
-      box.innerHTML = list.map(item => {
-        const safeTitle = escapeHtml(item.title || "");
-        const safeDesc = escapeHtml(item.desc || "");
-        const safeMeta = escapeHtml(item.meta || "የተሻለ ኪዳን ማኅበር");
-        const safeCat = escapeHtml((item.cat || "post").toUpperCase());
-        return `
-          <article class="card" style="padding:14px;margin-bottom:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <div>
-                <div style="font-weight:800;font-size:14px;color:var(--purple);">${safeMeta}</div>
-                <div style="font-size:11px;color:var(--muted);">${safeCat}</div>
-              </div>
-              <span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:#ede9fe;color:var(--purple);">${safeCat}</span>
-            </div>
-            <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;color:var(--text);">${safeTitle}</h3>
-            <p style="font-size:13px;color:var(--text);margin-bottom:10px;white-space:pre-line;">${safeDesc}</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:10px;">
-              <button type="button" class="btn btn-light" onclick="likePost('${escapeJs(String(item.id))}')">❤ አድንቅ (${Number(item.likes || 0)})</button>
-              <button type="button" class="btn btn-light" onclick="copyText('${escapeJs((item.title || "") + " - " + (item.desc || ""))}')">📋 ቅዳ</button>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function likePost(id) {
-      const target = feedItems.find(x => String(x.id) === String(id));
-      if (target) {
-        target.likes = Number(target.likes || 0) + 1;
-        renderFeed();
-      }
-    }
-
-    function openAuthModal() {
-      document.getElementById("loginError").textContent = "";
-      document.getElementById("authModal").classList.add("open");
-    }
-
-    function closeAuthModal() {
-      document.getElementById("authModal").classList.remove("open");
-    }
-
-    function toggleLoginFields() {
-      const role = document.getElementById("loginRole").value;
-      document.getElementById("memberLoginFields").classList.toggle("hidden", role !== "member");
-      document.getElementById("adminLoginFields").classList.toggle("hidden", role !== "admin");
-    }
-
-    async function performLogin() {
-      const role = document.getElementById("loginRole").value;
-      const errEl = document.getElementById("loginError");
-      errEl.textContent = "";
-
-      const url = getScriptUrl();
-      if (!url) {
-        errEl.textContent = "የ Google Apps Script Web App URL አልተገኘም";
-        return;
-      }
-
-      if (role === "member") {
-        const bic = document.getElementById("loginBic").value.trim().toUpperCase();
-        const phone = document.getElementById("loginPhone").value.trim();
-
-        if (!/^BIC(00[1-9]|0[1-9]\d|1\d\d|200)$/.test(bic)) {
-          errEl.textContent = "ኮድ ከ BIC0001 እስከ BIC0200 መሆን አለበት (ለምሳሌ BIC0107)";
-          return;
-        }
-        if (!phone) {
-          errEl.textContent = "እባክዎ የተመዘገበ ስልክ ቁጥር ያስገቡ";
-          return;
-        }
-
-        try {
-          const res = await fetch(`${url}?action=member&bic=${encodeURIComponent(bic)}&phone=${encodeURIComponent(phone)}`);
-          const data = await res.json();
-          if (!data.ok || data.role !== "member") {
-            errEl.textContent = data.error || "መረጃው አልተገኘም";
-            return;
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: android-actions/setup-android@v3
+      - name: Build WebView APK
+        run: |
+          mkdir -p app/src/main/java/com/yk/app app/src/main/res/layout
+          echo 'rootProject.name = "YKApp"' > settings.gradle
+          echo "include ':app'" >> settings.gradle
+          cat << 'EOF' > build.gradle
+          buildscript {
+            repositories { google(); mavenCentral() }
+            dependencies { classpath 'com.android.tools.build:gradle:8.2.2' }
           }
-          const memberObj = data.members[bic];
-          if (!memberObj) {
-            errEl.textContent = "የምዕመን ዝርዝር አልተገኘም";
-            return;
+          allprojects {
+            repositories { google(); mavenCentral() }
           }
-          currentSession = { role: "member", bic: bic, member: memberObj };
-          localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentSession));
-          closeAuthModal();
-          applyRoleView();
-        } catch (e) {
-          errEl.textContent = "የኔትወርክ ችግር ተፈጥሯል፡ " + e.message;
-        }
-      } else {
-        const adminKey = document.getElementById("loginAdminKey").value;
-        if (!adminKey || adminKey.trim().length < 8) {
-          errEl.textContent = "የአድሚን ሚስጥር ቁልፍ ቃል ያስገቡ";
-          return;
-        }
-
-        try {
-          const res = await fetch(`${url}?action=admin&adminKey=${encodeURIComponent(adminKey)}`);
-          const data = await res.json();
-          if (!data.ok || data.role !== "admin") {
-            errEl.textContent = data.error || "የአድሚን ቁልፍ የተሳሳተ ነው";
-            return;
+          EOF
+          cat << 'EOF' > app/build.gradle
+          plugins { id 'com.android.application' }
+          android {
+            namespace 'com.yk.app'
+            compileSdk 34
+            defaultConfig {
+              applicationId "com.yk.app"
+              minSdk 23
+              targetSdk 34
+              versionCode 1
+              versionName "1.0"
+            }
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
+            }
           }
-          adminMembersCache = data.members || {};
-          currentSession = { role: "admin" };
-          localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(currentSession));
-          closeAuthModal();
-          applyRoleView();
-        } catch (e) {
-          errEl.textContent = "የኔትወርክ ችግር ተፈጥሯል፡ " + e.message;
-        }
-      }
-    }
-
-    function applyRoleView() {
-      const isMember = currentSession && currentSession.role === "member";
-      const isAdmin = currentSession && currentSession.role === "admin";
-
-      document.getElementById("btnOpenLogin").classList.toggle("hidden", isMember || isAdmin);
-      document.getElementById("btnLogout").classList.toggle("hidden", !(isMember || isAdmin));
-      document.getElementById("btnBackToFeed").classList.toggle("hidden", !(isMember || isAdmin));
-      document.getElementById("memberBottomNav").classList.toggle("show", isMember);
-
-      document.getElementById("viewAdmin").classList.add("hidden");
-      document.getElementById("viewMember").classList.add("hidden");
-      document.getElementById("viewFeed").classList.add("hidden");
-
-      if (isMember) {
-        document.getElementById("roleIndicator").textContent = "የምዕመን ገጽ (" + currentSession.bic + ")";
-        populateMemberData(currentSession.member);
-        renderHymns();
-        switchView("member");
-      } else if (isAdmin) {
-        document.getElementById("roleIndicator").textContent = "የአስተዳዳሪ (Admin) ገጽ";
-        document.getElementById("adminScriptUrl").value = getScriptUrl();
-        renderAdminMembers();
-        switchView("admin");
-      } else {
-        document.getElementById("roleIndicator").textContent = "የእንግዳ ገጽ";
-        switchView("feed");
-      }
-    }
-
-    function switchView(viewName) {
-      const isMember = currentSession && currentSession.role === "member";
-      const isAdmin = currentSession && currentSession.role === "admin";
-
-      document.getElementById("viewFeed").classList.toggle("hidden", viewName !== "feed");
-      document.getElementById("viewMember").classList.toggle("hidden", !(viewName === "member" && isMember));
-      document.getElementById("viewAdmin").classList.toggle("hidden", !(viewName === "admin" && isAdmin));
-      document.getElementById("memberBottomNav").classList.toggle("show", viewName === "member" && isMember);
-    }
-
-    function switchMemberTab(tab, btn) {
-      if (!currentSession || currentSession.role !== "member") return;
-      document.querySelectorAll("#memberBottomNav .nav-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-
-      document.getElementById("memberTabHome").classList.toggle("hidden", tab !== "home");
-      document.getElementById("memberTabHymns").classList.toggle("hidden", tab !== "hymns");
-      document.getElementById("memberTabFamily").classList.toggle("hidden", tab !== "family");
-      document.getElementById("memberTabPrayer").classList.toggle("hidden", tab !== "prayer");
-      document.getElementById("memberTabId").classList.toggle("hidden", tab !== "id");
-    }
-
-    function populateMemberData(m) {
-      const bic = m.bic || "";
-      const name = m.n || "ምዕመን";
-      const dept = m.d || "ምዕመን";
-
-      document.getElementById("mBicDisplay").textContent = bic;
-      document.getElementById("mNameDisplay").textContent = name;
-      document.getElementById("mDeptDisplay").textContent = "የአገልግሎት ክፍል፡ " + dept;
-      document.getElementById("mRegDisplay").textContent = m.rg || "-";
-      document.getElementById("mExpDisplay").textContent = m.ex || "-";
-
-      document.getElementById("mGender").textContent = m.g || "-";
-      document.getElementById("mAge").textContent = m.a || "-";
-      document.getElementById("mPhone").textContent = m.p || "-";
-      document.getElementById("mAddress").textContent = [m.ad, m.k].filter(Boolean).join(" • ") || "-";
-      document.getElementById("mFamily").textContent = m.m || "-";
-      document.getElementById("mSpouse").textContent = m.f || "-";
-      document.getElementById("mChildren").textContent =
-        "ወንድ፡ " + (m.sn || 0) + " • ሴት፡ " + (m.sg || 0) + " (ድምር፡ " + ((Number(m.sn) || 0) + (Number(m.sg) || 0)) + ")";
-
-      document.getElementById("mIdCode").textContent = bic;
-      document.getElementById("mIdName").textContent = name;
-      document.getElementById("mIdDept").textContent = dept;
-      document.getElementById("mIdReg").textContent = m.rg || "-";
-      document.getElementById("mIdExp").textContent = m.ex || "-";
-    }
-
-    function renderHymns() {
-      const q = (document.getElementById("hymnSearch").value || "").trim().toLowerCase();
-      const filtered = hymns.filter(h =>
-        !q || h.title.toLowerCase().includes(q) || h.lyrics.toLowerCase().includes(q)
-      );
-      document.getElementById("hymnList").innerHTML = filtered.map(h =>
-        `<div class="hymn-item">
-          <span class="hymn-type">${escapeHtml(h.type)}</span>
-          <div style="font-weight:800; font-size:14px;">${escapeHtml(h.title)}</div>
-          <div style="font-size:12px; color:#3f3f46; margin-top:4px;">${escapeHtml(h.lyrics)}</div>
-        </div>`
-      ).join("");
-    }
-
-    function submitPrayer() {
-      const txt = document.getElementById("prayerText").value.trim();
-      const st = document.getElementById("prayerStatus");
-      if (!txt) {
-        st.style.color = "#b91c1c";
-        st.textContent = "እባክዎ መልዕክት ወይም አስተያየት ያስገቡ";
-        return;
-      }
-      st.style.color = "var(--green)";
-      st.textContent = "መልዕክትዎ / አስተያየትዎ በተሳካ ሁኔታ ተልኳል";
-      document.getElementById("prayerText").value = "";
-    }
-
-    function renderAdminMembers() {
-      if (!currentSession || currentSession.role !== "admin") return;
-      const keys = Object.keys(adminMembersCache);
-      document.getElementById("adminMemberCount").textContent = String(keys.length);
-      document.getElementById("adminMembersList").innerHTML = keys.slice(0, 30).map(k => {
-        const m = adminMembersCache[k] || {};
-        const reached = m.reached ? "ደርሷል" : "በመጠባበቅ ላይ";
-        return `<div class="row-kv"><span><strong>${escapeHtml(k)}</strong> — ${escapeHtml(m.n || "")} (${escapeHtml(m.d || "")})</span><span>${escapeHtml(m.p || "")} • ${reached}</span></div>`;
-      }).join("") || "ምንም ምዕመን አልተገኘም";
-    }
-
-    function saveAndSyncAdmin() {
-      if (!currentSession || currentSession.role !== "admin") return;
-      const url = document.getElementById("adminScriptUrl").value.trim();
-      if (url) localStorage.setItem(STORAGE_URL_KEY, url);
-      document.getElementById("adminSyncStatus").textContent = "ቅንብር ተቀምጧል";
-    }
-
-    function openAddPostModal() {
-      if (!currentSession || currentSession.role !== "admin") return;
-      document.getElementById("postModal").classList.add("open");
-    }
-
-    function closePostModal() {
-      document.getElementById("postModal").classList.remove("open");
-    }
-
-    function addFeedPost() {
-      if (!currentSession || currentSession.role !== "admin") return;
-      const cat = document.getElementById("newPostCat").value;
-      const title = document.getElementById("newPostTitle").value.trim();
-      const desc = document.getElementById("newPostDesc").value.trim();
-      if (!title) return;
-      feedItems.unshift({
-        id: String(Date.now()),
-        cat,
-        title,
-        desc: desc || title,
-        meta: "አዲስ ፖስት",
-        likes: 1
-      });
-      closePostModal();
-      document.getElementById("newPostTitle").value = "";
-      document.getElementById("newPostDesc").value = "";
-      renderFeed();
-      document.getElementById("adminSyncStatus").textContent = "አዲስ ፖስት በ Feed ላይ ተጨምሯል";
-    }
-
-    function logout() {
-      currentSession = null;
-      adminMembersCache = {};
-      localStorage.removeItem(STORAGE_SESSION_KEY);
-      applyRoleView();
-    }
-
-    function copyText(val) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(val).catch(() => {});
-      }
-    }
-
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
-    }
-
-    function escapeJs(s) {
-      return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    }
-
-    // Init
-    renderFeed();
-    const savedSess = localStorage.getItem(STORAGE_SESSION_KEY);
-    if (savedSess) {
-      try {
-        const parsed = JSON.parse(savedSess);
-        if (parsed && (parsed.role === "member" || parsed.role === "admin")) {
-          currentSession = parsed;
-        }
-      } catch (e) {}
-    }
-    applyRoleView();
-  </script>
-</body>
-</html>
+          dependencies { implementation 'androidx.appcompat:appcompat:1.6.1' }
+          EOF
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <application android:label="Yeteshale Kidan" android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <WebView xmlns:android="http://schemas.android.com/apk/res/android"
+            android:id="@+id/wv"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+          EOF
+          cat << 'EOF' > app/src/main/java/com/yk/app/MainActivity.java
+          package com.yk.app;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.appcompat.app.AppCompatActivity;
+          public class MainActivity extends AppCompatActivity {
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              setContentView(R.layout.activity_main);
+              WebView wv = findViewById(R.id.wv);
+              wv.getSettings().setJavaScriptEnabled(true);
+              wv.getSettings().setDomStorageEnabled(true);
+              wv.setWebViewClient(new WebViewClient());
+              wv.loadUrl("https://script.google.com/macros/s/AKfycbyplqjpnxrSac2ywv9o4Q3D-QDVhcoVHamy9ucugvxnBSZ-FvtuOoR96JqpAK9ZBh7l/exec");
+            }
+          }
+          EOF
+          gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yeteshale-kidan-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
